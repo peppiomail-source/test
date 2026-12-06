@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Verb Dash · Past Simple</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+        }
+
+        body {
+            background: linear-gradient(145deg, #1a2639 0%, #2c3e50 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            padding: 16px;
+            margin: 0;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 48px;
+            padding: 28px 28px 36px;
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.5), inset 0 1px 4px rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #f1f9ff;
+            font-weight: 600;
+            font-size: 2.6rem;
+            letter-spacing: 2px;
+            text-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        h1 span {
+            background: #f7b731;
+            color: #1e2b3a;
+            font-size: 1.4rem;
+            padding: 4px 16px;
+            border-radius: 60px;
+            font-weight: 700;
+            letter-spacing: 0;
+            box-shadow: inset 0 -3px 0 #b87c1b;
+        }
+
+        .subhead {
+            text-align: center;
+            color: #bdd3e8;
+            margin-bottom: 28px;
+            font-style: italic;
+            font-weight: 400;
+            font-size: 1.1rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.2);
+            padding-bottom: 16px;
+        }
+
+        .stats-panel {
+            display: flex;
+            justify-content: space-between;
+            background: #0e1a26b8;
+            border-radius: 100px;
+            padding: 12px 28px;
+            margin-bottom: 28px;
+            border: 1px solid #3e5770;
+            box-shadow: inset 0 2px 4px #00000033;
+            color: #d9ecff;
+            font-weight: 500;
+            font-size: 1.1rem;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .score, .round {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score i, .round i {
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+
+        .score-value, .round-value {
+            background: #2e4b66;
+            padding: 4px 16px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: #f0f9ff;
+            border: 1px solid #6f8faa;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .card-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 200px; /* Reduced since hint is gone */
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .verb-card {
+            background: #fbfdff;
+            width: 100%;
+            max-width: 500px;
+            border-radius: 36px;
+            padding: 40px 24px;
+            text-align: center;
+            box-shadow: 0 20px 30px -8px #00000099, 0 0 0 2px #ffffff30, inset 0 -8px 0 #cbdae6;
+            transition: transform 0.2s ease, box-shadow 0.2s;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .verb-card:active {
+            transform: scale(0.98);
+            box-shadow: 0 8px 16px #00000099, 0 0 0 2px #ffffff50;
+        }
+
+        .base-verb {
+            font-size: 3.8rem;
+            font-weight: 800;
+            color: #1d3b5c;
+            letter-spacing: 1px;
+            text-transform: capitalize;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        /* Hint icon removed */
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin: 10px 0 20px;
+        }
+
+        /* Smaller "plates" */
+        .option-btn {
+            background: #eef6ff;
+            border: none;
+            border-radius: 60px;
+            padding: 12px 10px; /* Reduced padding */
+            font-size: 1.4rem;  /* Reduced font size */
+            font-weight: 700;
+            color: #15304b;
+            box-shadow: 0 8px 0 #0d1e2e, 0 6px 14px #00000060; /* Adjusted shadow for thinner plate */
+            cursor: pointer;
+            transition: all 0.06s linear;
+            letter-spacing: 0.5px;
+            border: 1px solid #b3cde0;
+            text-transform: capitalize;
+            font-family: inherit;
+            word-break: break-word;
+        }
+
+        .option-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #0d1e2e, 0 6px 14px #00000060;
+        }
+
+        .option-btn:disabled {
+            opacity: 0.6;
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #0d1e2e, 0 6px 10px #00000060;
+            cursor: not-allowed;
+            filter: grayscale(0.3);
+            pointer-events: none;
+        }
+
+        .option-btn.correct-highlight {
+            background: #92f0b0;
+            box-shadow: 0 4px 0 #2a7a4b, 0 6px 14px #00000060;
+            border-color: #46b87a;
+            color: #0b3a21;
+        }
+
+        .option-btn.wrong-highlight {
+            background: #ffb3b3;
+            box-shadow: 0 4px 0 #9e3c3c, 0 6px 14px #00000060;
+            border-color: #c55a5a;
+            color: #3f1212;
+        }
+
+        .feedback-message {
+            text-align: center;
+            font-size: 1.3rem;
+            font-weight: 600;
+            min-height: 48px;
+            margin: 8px 0 4px;
+            color: #f7e7b4;
+            text-shadow: 0 2px 4px #00000080;
+            letter-spacing: 0.3px;
+            transition: all 0.2s;
+        }
+
+        .next-btn {
+            background: #f7b731;
+            border: none;
+            border-radius: 60px;
+            padding: 18px 30px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1d2c3b;
+            box-shadow: 0 10px 0 #9e6d1a, 0 8px 18px #00000070;
+            cursor: pointer;
+            transition: all 0.06s linear;
+            width: 100%;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            border: 1px solid #ffd966;
+        }
+
+        .next-btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 #9e6d1a, 0 8px 18px #00000070;
+        }
+
+        .next-btn:disabled {
+            opacity: 0.45;
+            transform: translateY(4px);
+            box-shadow: 0 6px 0 #9e6d1a, 0 8px 18px #00000070;
+            pointer-events: none;
+            filter: grayscale(0.5);
+        }
+
+        .restart-btn {
+            background: transparent;
+            border: 2px solid #7e9eb9;
+            color: #e4f0fc;
+            padding: 10px 26px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 16px;
+            width: fit-content;
+            align-self: center;
+            background: #1d3144aa;
+        }
+
+        .restart-btn:hover {
+            background: #2e4b66;
+            border-color: #aac9e5;
+            color: white;
+        }
+
+        .footer {
+            display: flex;
+            justify-content: center;
+        }
+
+        @media (max-width: 550px) {
+            .game-container {
+                padding: 18px;
+                border-radius: 32px;
+            }
+            h1 {
+                font-size: 1.8rem;
+                gap: 6px;
+            }
+            h1 span {
+                font-size: 1rem;
+                padding: 3px 10px;
+            }
+            .base-verb {
+                font-size: 2.6rem;
+            }
+            .verb-card {
+                padding: 24px 16px;
+            }
+            /* Further reduce plate size on mobile */
+            .option-btn {
+                font-size: 1.2rem;
+                padding: 10px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <h1>
+        ⚡ VERB DASH
+        <span>Past Simple</span>
+    </h1>
+    <div class="subhead">← choose the correct past simple form →</div>
+
+    <div class="stats-panel">
+        <div class="score">
+            <i>🏆</i> <span>Score</span> <span class="score-value" id="scoreDisplay">0</span>
+        </div>
+        <div class="round">
+            <i>📚</i> <span>Verbs</span> <span class="round-value" id="roundDisplay">1 / 10</span>
+        </div>
+    </div>
+
+    <div class="card-area">
+        <div class="verb-card" id="verbCard">
+            <div class="base-verb" id="baseVerb">go</div>
+            <!-- Hint icon removed from here -->
+        </div>
+    </div>
+
+    <div class="options-grid" id="optionsContainer">
+        <button class="option-btn" data-index="0" id="opt0">–</button>
+        <button class="option-btn" data-index="1" id="opt1">–</button>
+        <button class="option-btn" data-index="2" id="opt2">–</button>
+        <button class="option-btn" data-index="3" id="opt3">–</button>
+    </div>
+
+    <div class="feedback-message" id="feedbackMessage">Click on the correct past simple form</div>
+    <button class="next-btn" id="nextButton" disabled>▶ NEXT VERB</button>
+
+    <div class="footer">
+        <button class="restart-btn" id="restartButton">⟲ restart game</button>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const VERBS = [
+            { base: 'babysit', correct: 'babysat', distractors: ['babysitted', 'babysit', 'babysitted'] },
+            { base: 'be', correct: 'was, were', distractors: ['been', 'beed', 'being'] },
+            { base: 'blow', correct: 'blew', distractors: ['blowed', 'blown', 'blows'] },
+            { base: 'break', correct: 'broke', distractors: ['broken', 'breaked', 'breaks'] },
+            { base: 'bring', correct: 'brought', distractors: ['bringed', 'brang', 'brings'] },
+            { base: 'build', correct: 'built', distractors: ['builded', 'build', 'builds'] },
+            { base: 'buy', correct: 'bought', distractors: ['buyed', 'buy', 'buys'] },
+            { base: 'come', correct: 'came', distractors: ['comed', 'come', 'comes'] },
+            { base: 'cut', correct: 'cut', distractors: ['cutted', 'cutting', 'cuts'] },
+            { base: 'do', correct: 'did', distractors: ['done', 'doed', 'does'] },
+            { base: 'draw', correct: 'drew', distractors: ['drawn', 'drawed', 'draws'] },
+            { base: 'dream', correct: 'dreamt, dreamed', distractors: ['dream', 'dreaming', 'dreams'] },
+            { base: 'drink', correct: 'drank', distractors: ['drunk', 'drinked', 'drinks'] },
+            { base: 'drive', correct: 'drove', distractors: ['driven', 'drived', 'drives'] },
+            { base: 'eat', correct: 'ate', distractors: ['eaten', 'eated', 'eats'] },
+            { base: 'fall', correct: 'fell', distractors: ['fallen', 'falled', 'falls'] },
+            { base: 'feel', correct: 'felt', distractors: ['feeled', 'feel', 'feels'] },
+            { base: 'find', correct: 'found', distractors: ['finded', 'find', 'finds'] },
+            { base: 'fly', correct: 'flew', distractors: ['flown', 'flied', 'flies'] },
+            { base: 'forget', correct: 'forgot', distractors: ['forgotten', 'forgetted', 'forgets'] },
+            { base: 'get', correct: 'got', distractors: ['gotten', 'getted', 'gets'] },
+            { base: 'give', correct: 'gave', distractors: ['given', 'gived', 'gives'] },
+            { base: 'go', correct: 'went', distractors: ['gone', 'goed', 'goes'] },
+            { base: 'grow', correct: 'grew', distractors: ['grown', 'growed', 'grows'] },
+            { base: 'have', correct: 'had', distractors: ['haved', 'have', 'has'] },
+            { base: 'hear', correct: 'heard', distractors: ['heared', 'hear', 'hears'] },
+            { base: 'know', correct: 'knew', distractors: ['known', 'knowed', 'knows'] },
+            { base: 'learn', correct: 'learnt', distractors: ['learned', 'learnted', 'learns'] },
+            { base: 'leave', correct: 'left', distractors: ['leaved', 'leave', 'leaves'] },
+            { base: 'lose', correct: 'lost', distractors: ['losed', 'lose', 'loses'] },
+            { base: 'make', correct: 'made', distractors: ['maked', 'make', 'makes'] },
+            { base: 'meet', correct: 'met', distractors: ['meeted', 'meet', 'meets'] },
+            { base: 'put', correct: 'put', distractors: ['putted', 'putting', 'puts'] },
+            { base: 'read', correct: 'read', distractors: ['readed', 'reading', 'reads'] },
+            { base: 'ride', correct: 'rode', distractors: ['ridden', 'rided', 'rides'] },
+            { base: 'run', correct: 'ran', distractors: ['runned', 'run', 'runs'] },
+            { base: 'say', correct: 'said', distractors: ['sayed', 'say', 'says'] },
+            { base: 'see', correct: 'saw', distractors: ['seen', 'seed', 'sees'] },
+            { base: 'send', correct: 'sent', distractors: ['sended', 'sent', 'sends'] }, /* Fixed duplicate */
+            { base: 'sing', correct: 'sang', distractors: ['sung', 'singed', 'sings'] },
+            { base: 'sit', correct: 'sat', distractors: ['sitted', 'sit', 'sits'] },
+            { base: 'sleep', correct: 'slept', distractors: ['sleeped', 'sleep', 'sleeps'] },
+            { base: 'speak', correct: 'spoke', distractors: ['spoken', 'speaked', 'speaks'] },
+            { base: 'spell', correct: 'spelt, spelled', distractors: ['spell', 'spelling', 'spells'] },
+            { base: 'spend', correct: 'spent', distractors: ['spended', 'spend', 'spends'] },
+            { base: 'stand', correct: 'stood', distractors: ['standed', 'stand', 'stands'] },
+            { base: 'swim', correct: 'swam', distractors: ['swum', 'swimmed', 'swims'] },
+            { base: 'take', correct: 'took', distractors: ['taken', 'taked', 'takes'] },
+            { base: 'tell', correct: 'told', distractors: ['telled', 'tell', 'tells'] },
+            { base: 'think', correct: 'thought', distractors: ['thinked', 'think', 'thinks'] },
+            { base: 'throw', correct: 'threw', distractors: ['thrown', 'throwed', 'throws'] },
+            { base: 'understand', correct: 'understood', distractors: ['understanded', 'understand', 'understands'] },
+            { base: 'wake up', correct: 'woke up', distractors: ['woken up', 'waked up', 'wakes up'] },
+            { base: 'wear', correct: 'wore', distractors: ['worn', 'weared', 'wears'] },
+            { base: 'win', correct: 'won', distractors: ['winned', 'win', 'wins'] },
+            { base: 'write', correct: 'wrote', distractors: ['written', 'writed', 'writes'] }
+        ];
+
+        VERBS.forEach(v => {
+            let uniqueDistractors = [...new Set(v.distractors)].filter(d => d !== v.correct);
+            while (uniqueDistractors.length < 3) {
+                const fallback = v.base + 'ed';
+                if (fallback !== v.correct && !uniqueDistractors.includes(fallback)) {
+                    uniqueDistractors.push(fallback);
+                } else {
+                    uniqueDistractors.push(v.base + 'ing');
+                }
+            }
+            v.distractors = uniqueDistractors.slice(0, 3);
+        });
+
+        const VERBS_PER_GAME = 10;
+        let currentRoundVerbs = [];
+        let currentIndex = 0;
+        let score = 0;
+        let answerLocked = false;
+        let correctAnswerText = '';
+        let currentOptions = [];
+
+        const baseVerbEl = document.getElementById('baseVerb');
+        const optBtns = [
+            document.getElementById('opt0'),
+            document.getElementById('opt1'),
+            document.getElementById('opt2'),
+            document.getElementById('opt3')
+        ];
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const roundDisplay = document.getElementById('roundDisplay');
+        const feedbackMessage = document.getElementById('feedbackMessage');
+        const nextButton = document.getElementById('nextButton');
+        const restartButton = document.getElementById('restartButton');
+        const verbCard = document.getElementById('verbCard');
+
+        function shuffleArray(arr) {
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function getRandomVerbs(count) {
+            const shuffledAll = shuffleArray([...VERBS]);
+            return shuffledAll.slice(0, count);
+        }
+
+        function buildOptions(verb) {
+            const opts = [verb.correct, ...verb.distractors];
+            return shuffleArray(opts);
+        }
+
+        function startNewGame() {
+            currentRoundVerbs = getRandomVerbs(VERBS_PER_GAME);
+            currentIndex = 0;
+            score = 0;
+            answerLocked = false;
+            updateScoreAndRound();
+            loadRound(0);
+            resetButtonsStyleAndState();
+            nextButton.disabled = true;
+            nextButton.textContent = '▶ NEXT VERB';
+            feedbackMessage.textContent = '✨ Choose the past simple form ✨';
+        }
+
+        function loadRound(index) {
+            const verb = currentRoundVerbs[index];
+            if (!verb) return;
+
+            baseVerbEl.textContent = verb.base;
+            currentOptions = buildOptions(verb);
+            correctAnswerText = verb.correct;
+
+            optBtns.forEach((btn, i) => {
+                btn.textContent = currentOptions[i];
+                btn.dataset.index = i;
+                btn.classList.remove('correct-highlight', 'wrong-highlight');
+                btn.disabled = false;
+            });
+
+            answerLocked = false;
+            nextButton.disabled = true;
+            roundDisplay.textContent = `${index + 1} / ${VERBS_PER_GAME}`;
+            feedbackMessage.textContent = '🤔 Which one is the past simple?';
+        }
+
+        function updateScoreAndRound() {
+            scoreDisplay.textContent = score;
+        }
+
+        function disableAllOptions() {
+            optBtns.forEach(btn => btn.disabled = true);
+        }
+
+        function resetButtonsStyleAndState() {
+            optBtns.forEach(btn => {
+                btn.classList.remove('correct-highlight', 'wrong-highlight');
+                btn.disabled = false;
+            });
+        }
+
+        function handleOptionClick(event) {
+            const btn = event.currentTarget;
+            if (answerLocked) return;
+            if (btn.disabled) return;
+
+            const selectedText = btn.textContent;
+            const isCorrect = (selectedText === correctAnswerText);
+
+            answerLocked = true;
+            disableAllOptions();
+
+            optBtns.forEach(b => {
+                if (b.textContent === correctAnswerText) {
+                    b.classList.add('correct-highlight');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                updateScoreAndRound();
+                feedbackMessage.textContent = '✅ Correct! Great job.';
+                btn.classList.add('correct-highlight');
+            } else {
+                btn.classList.add('wrong-highlight');
+                feedbackMessage.textContent = `❌ Oops! The past simple of "${currentRoundVerbs[currentIndex].base}" is "${correctAnswerText}".`;
+            }
+
+            nextButton.disabled = false;
+
+            if (currentIndex === VERBS_PER_GAME - 1) {
+                nextButton.textContent = '🏁 FINISH GAME';
+            } else {
+                nextButton.textContent = '▶ NEXT VERB';
+            }
+        }
+
+        function goToNext() {
+            if (!answerLocked) return;
+
+            if (currentIndex === VERBS_PER_GAME - 1) {
+                feedbackMessage.textContent = `🎉 Game finished! Your score: ${score} / ${VERBS_PER_GAME}. Play again!`;
+                nextButton.disabled = true;
+                return;
+            }
+
+            currentIndex++;
+            loadRound(currentIndex);
+            nextButton.textContent = '▶ NEXT VERB';
+            nextButton.disabled = true;
+            updateScoreAndRound();
+        }
+
+        function restartGame() {
+            startNewGame();
+            nextButton.textContent = '▶ NEXT VERB';
+            nextButton.disabled = true;
+        }
+
+        optBtns.forEach(btn => {
+            btn.addEventListener('click', handleOptionClick);
+        });
+
+        nextButton.addEventListener('click', goToNext);
+        restartButton.addEventListener('click', restartGame);
+
+        startNewGame();
+    })();
+</script>
+</body>
+</html>
